@@ -548,8 +548,24 @@ export const TimelineKeyframeControls: React.FC<{
 					}),
 					{reveal: true},
 				);
+				const removalKeys = new Set<string>();
 				await deleteKeyframes({
-					...getKeyframeRequests(removals),
+					...getKeyframeRequests(
+						removals.filter((removal) => {
+							const removalKey = JSON.stringify([
+								Internals.makeSequencePropsSubscriptionKey(removal.nodePath),
+								removal.change.effectIndex,
+								removal.change.key,
+								removal.change.operation.frame,
+							]);
+							if (removalKeys.has(removalKey)) {
+								return false;
+							}
+
+							removalKeys.add(removalKey);
+							return true;
+						}),
+					),
 					clientId,
 				}).catch(() => undefined);
 				return;
